@@ -40,9 +40,12 @@ enum NewSessionKind: CaseIterable, Identifiable {
     /// The binary to check for before showing the item (nil = always show).
     var binary: String? {
         switch self {
+        case .terminal, .cloudClaude: return nil
+        case .claude: return "claude"
+        case .codex: return "codex"
         case .gemini: return "gemini"
         case .copilot: return "copilot"
-        default: return nil
+        case .hermes: return "hermes"
         }
     }
 
