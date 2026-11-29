@@ -7,6 +7,8 @@ enum NewSessionKind: CaseIterable, Identifiable {
     case terminal
     case claude
     case codex
+    case gemini
+    case copilot
     case hermes
     case cloudClaude
 
@@ -17,6 +19,8 @@ enum NewSessionKind: CaseIterable, Identifiable {
         case .terminal: return "Terminal"
         case .claude: return "Claude Code"
         case .codex: return "Codex"
+        case .gemini: return "Gemini"
+        case .copilot: return "Copilot"
         case .hermes: return "Hermes"
         case .cloudClaude: return "Cloud Agent · Claude Code"
         }
@@ -27,6 +31,8 @@ enum NewSessionKind: CaseIterable, Identifiable {
         case .terminal: return nil
         case .claude, .cloudClaude: return .claude
         case .codex: return .codex
+        case .gemini: return .gemini
+        case .copilot: return .copilot
         case .hermes: return .hermes
         }
     }
@@ -38,6 +44,8 @@ enum NewSessionKind: CaseIterable, Identifiable {
         case .terminal, .hermes: return nil
         case .claude: return "claude"
         case .codex: return "codex"
+        case .gemini: return "gemini"
+        case .copilot: return "copilot"
         // A Claude Code cloud session (runs on Anthropic's servers, same as claude.ai/code).
         case .cloudClaude: return "claude --cloud"
         }
