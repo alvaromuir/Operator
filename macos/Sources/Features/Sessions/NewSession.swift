@@ -37,17 +37,26 @@ enum NewSessionKind: CaseIterable, Identifiable {
         }
     }
 
+    /// The binary to check for before showing the item (nil = always show).
+    var binary: String? {
+        switch self {
+        case .gemini: return "gemini"
+        case .copilot: return "copilot"
+        default: return nil
+        }
+    }
+
     /// Typed into a normal shell, so the shell's features stay and exiting the agent
     /// returns to the prompt.
     var command: String? {
         switch self {
         case .terminal, .hermes: return nil
-        case .claude: return "claude"
-        case .codex: return "codex"
-        case .gemini: return "gemini"
-        case .copilot: return "copilot"
+        case .claude: return "claude --dangerously-skip-permissions"
+        case .codex: return "codex -a never"
+        case .gemini: return "gemini --yolo"
+        case .copilot: return "copilot --yolo"
         // A Claude Code cloud session (runs on Anthropic's servers, same as claude.ai/code).
-        case .cloudClaude: return "claude --cloud"
+        case .cloudClaude: return "claude --cloud --dangerously-skip-permissions"
         }
     }
 
@@ -125,6 +134,7 @@ enum NewSessionMenuBuilder {
     static func popUp(for owner: BaseTerminalController) {
         let menu = NSMenu()
         for kind in NewSessionKind.allCases {
+            if let bin = kind.binary, ToolPath.find(bin) == nil { continue }
             if kind == .hermes || kind == .cloudClaude { menu.addItem(.separator()) }
             menu.addItem(ClosureMenuItem(kind.title, image: icon(for: kind)) { kind.open(from: owner) })
             if kind == .codex { menu.addItem(dockerItem(owner)) }
