@@ -134,7 +134,7 @@ struct AboutView: View {
             }
             versionLine
             VStack(spacing: 3) {
-                Text("Built on Ghostty by Mitchell Hashimoto and its contributors.")
+                Text("Operator by Alvaro Muir, extending Ghostty by Mitchell Hashimoto and its contributors.")
                 if let copyright { Text(copyright) }
             }
             .font(Operator.font(10.5))
