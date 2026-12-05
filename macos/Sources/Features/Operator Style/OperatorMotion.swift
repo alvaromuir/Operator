@@ -55,7 +55,8 @@ final class WindowMotion: ObservableObject {
 /// Test hook: `OPERATOR_TEST_NOANIM=comet,spinner,bar,dot,film,bracket` turns those off, to
 /// measure what each costs the window server. Empty in release builds (see `TestHooks`).
 enum MotionTest {
-    static let off = TestHooks.motionOff
+    /// Whether a kind of chrome motion is stopped: by Settings' Animation "Off", or by the test hook.
+    static func isOff(_ kind: String) -> Bool { OperatorSettings.motion == .off || TestHooks.motionOff.contains(kind) }
 }
 
 /// Frame rate for the chrome's smooth motion. At the display's full 120 Hz, a sweeping bar
@@ -73,6 +74,8 @@ class MotionLayerView: NSView {
         super.init(frame: frame)
         wantsLayer = true
         layer?.masksToBounds = false
+        NotificationCenter.default.addObserver(self, selector: #selector(motionDidChange),
+                                               name: OperatorSettings.motionDidChange, object: nil)
     }
 
     @available(*, unavailable)
@@ -84,6 +87,10 @@ class MotionLayerView: NSView {
     /// Animations are dropped when a layer leaves its window; put them back on return.
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if window != nil { restartAnimations() }
+    }
+
+    @objc private func motionDidChange() {
         if window != nil { restartAnimations() }
     }
 
@@ -135,7 +142,7 @@ struct RadiateDotLayer: NSViewRepresentable {
             ring.removeAnimation(forKey: "radiate")
             ring.isHidden = !active
             dot.shadowOpacity = active ? 0.8 : 0
-            guard active, !MotionTest.off.contains("radiate") else { return }
+            guard active, !MotionTest.isOff("radiate") else { return }
             let grow = CABasicAnimation(keyPath: "transform.scale")
             grow.fromValue = 1
             grow.toValue = spread
@@ -207,7 +214,7 @@ struct PulseDotLayer: NSViewRepresentable {
 
         override func restartAnimations() {
             dot.removeAnimation(forKey: "pulse")
-            guard blinking, !MotionTest.off.contains("dot") else { return }
+            guard blinking, !MotionTest.isOff("dot") else { return }
             let pulse = CABasicAnimation(keyPath: "opacity")
             pulse.fromValue = 1
             pulse.toValue = 0.25
@@ -426,7 +433,7 @@ struct SpinnerLayer: NSViewRepresentable {
         override func restartAnimations() {
             spin.removeAllAnimations()
             spin.sublayers?.forEach { $0.removeAllAnimations() }
-            guard !MotionTest.off.contains("spinner") else { return }
+            guard !MotionTest.isOff("spinner") else { return }
 
             switch style {
             case .original:
@@ -573,7 +580,7 @@ struct ActivityBarLayer: NSViewRepresentable {
             sweep.removeAnimation(forKey: "sweep")
             scanLine.removeAnimation(forKey: "sweep")
             waveShape.removeAnimation(forKey: "sweep")
-            guard bounds.width > 0, !MotionTest.off.contains("bar") else { return }
+            guard bounds.width > 0, !MotionTest.isOff("bar") else { return }
 
             switch style {
             case .original:

@@ -843,7 +843,8 @@ ligatures, shell integration, AppleScript and Shortcuts. Your Ghostty config wor
 All of the sidebar's animations run in Core Animation, so the app does almost no work per
 frame. Anything you can't see pauses: background tabs, hidden and minimized windows. With
 six agents working at once, Operator uses about **1–3% CPU** (measured on an
-Apple silicon MacBook).
+Apple silicon MacBook). **Settings → Look → Animation** turns the decoration down to
+**Status only**, or **Off** for no motion at all.
 
 ## Security and privacy
 

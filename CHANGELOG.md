@@ -9,10 +9,11 @@ What changed in each Operator (formerly Operator) release. Work in progress coll
 - **⌘-click a file path to open it in Operator.** A path the terminal prints — `src/app.ts`, `main.swift:42`, `file://` links — now opens in the tab's Code Editor at that line, instead of leaving Operator. Pick **Neovim** (opens in a split) or **Default App** in **Settings → Files**.
 - **Editors in the new-session menu.** The ▾ arrow beside **New** now has **Code Editor** (the built-in editor on this tab's folder), **Neovim** (when installed), and **Open Folder In**, which lists the editors and IDEs you have installed.
 - **About credits Operator's author.** The About window now reads "Operator by Alvaro Muir, extending Ghostty by Mitchell Hashimoto and its contributors."
+- **Animation can be turned off.** **Settings → Look → Animation → Off** (or right-click the sigil) stops every spinner, pulse and sweep in the chrome; status shows by color alone.
 - **Sweeping animations move at second-hand speed.** The activity bar, spinner, and bracket animations now run at one revolution or pass per 60 seconds — the pace of a clock's second hand — with constant-speed (linear) motion throughout.
 - **Split Right and Split Down in the new-session menu.** The ▾ arrow beside **New** now includes **Split Right** and **Split Down**, so you can open a second pane in the same window without right-clicking or using the menu bar.
 - **Operator has a new icon and name.** The dock icon, window chrome, and sidebar branding now read "Operator."
-- **Five animation styles.** Choose Radar, Waveform, Comet, Geometric, or Status only from the header button in the sidebar. The sigil orbits continuously at idle; it speeds up when agents are active.
+- **Five animation styles.** Choose Radar, Waveform, Comet, Geometric, or Status only from the header button in the sidebar. The sigil's orbit laps once a minute, ticking once a second like a clock's second hand; its glow still quickens when agents are active.
 - **New is a split button.** Clicking **New** opens a terminal right away; the arrow beside it opens the menu of agents, Docker and localhost sessions.
 - **The new-tab splash is off by default.** Turn it on in **Settings → Look → New tab splash**. It also does not play when Animation is set to **Status only**.
 - **A narrow sidebar keeps its left edge.** Dragged to its narrowest, the sidebar no longer slides the logo and the New button off the window's edge; anything that doesn't fit is cut on the terminal's side.

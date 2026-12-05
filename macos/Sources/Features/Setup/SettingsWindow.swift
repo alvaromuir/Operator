@@ -49,12 +49,12 @@ private struct OperatorSettingsView: View {
                         settingRow("Design", designDetail) {
                             Button("Open Design…") { DesignWindow.show() }
                         }
-                        settingRow("Animation", "Status only keeps spinners and status lights, and stops the decoration") {
+                        settingRow("Animation", "Status only keeps spinners and status lights and stops the decoration; Off stops everything") {
                             Picker("", selection: Binding(get: { settings.motion }, set: { settings.motion = $0 })) {
                                 ForEach(OperatorMotionLevel.allCases) { Text($0.title).tag($0) }
                             }
                             .pickerStyle(.segmented)
-                            .frame(width: 200)
+                            .frame(width: 240)
                             .accessibilityLabel("Animation")
                         }
                         settingRow("New tab splash", "The sigil assembling over a tab when it opens") {
