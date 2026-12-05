@@ -21,6 +21,7 @@ private struct OperatorSettingsView: View {
     @AppStorage(NewTabSplash.enabledKey) private var splash = false
     @AppStorage(VerticalTabs.widthKey) private var sidebarWidth: Double = VerticalTabs.defaultWidth
     @AppStorage(VerticalTabs.condensedKey) private var condensed = false
+    @AppStorage(FileOpenTarget.key) private var openFilesIn: FileOpenTarget = .editor
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,6 +69,17 @@ private struct OperatorSettingsView: View {
                         settingRow("Sidebar width", "\(Int(sidebarWidth)) points; you can also drag its edge") {
                             Slider(value: $sidebarWidth, in: VerticalTabs.widthRange, step: 10).frame(width: 200)
                                 .accessibilityLabel("Sidebar width")
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        OperatorSectionLabel("Files")
+                        settingRow("Open clicked files in", "Where a file path you ⌘-click in the terminal opens; Neovim opens in a split") {
+                            Picker("", selection: $openFilesIn) {
+                                ForEach(FileOpenTarget.allCases) { Text($0.title).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(width: 260)
+                            .accessibilityLabel("Open clicked files in")
                         }
                     }
                     VStack(alignment: .leading, spacing: 10) {

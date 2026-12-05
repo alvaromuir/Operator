@@ -120,7 +120,7 @@ struct NewSessionMenu: View {
             }
             .buttonStyle(.plain)
             .onHover { hoveringMenu = $0 }
-            .help("New session: agents, Docker, localhost")
+            .help("New session: agents, Docker, editors, localhost")
             .accessibilityLabel("More kinds of new session")
         }
         .frame(height: 28)
@@ -142,6 +142,19 @@ enum NewSessionMenuBuilder {
             menu.addItem(ClosureMenuItem(kind.title, image: icon(for: kind)) { kind.open(from: owner) })
             if kind == .codex { menu.addItem(dockerItem(owner)) }
         }
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem("Code Editor", image: NSImage(systemSymbolName: "chevron.left.forwardslash.chevron.right", accessibilityDescription: nil)) {
+            EditorPanel.shared.show(from: owner, folder: owner.focusedSurface?.pwd)
+        })
+        if ToolPath.find("nvim") != nil {
+            menu.addItem(ClosureMenuItem("Neovim", image: NSImage(systemSymbolName: "character.cursor.ibeam", accessibilityDescription: nil)) {
+                var config = Ghostty.SurfaceConfiguration()
+                config.workingDirectory = owner.focusedSurface?.pwd
+                config.initialInput = "nvim .\n"
+                TerminalWindows.newTerminal(owner.ghostty, from: owner, config: config)
+            })
+        }
+        if let item = externalEditorsItem(owner) { menu.addItem(item) }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem("Split Right", image: NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: nil)) {
             owner.splitRight(menu)
@@ -173,6 +186,34 @@ enum NewSessionMenuBuilder {
         }
         share.state = (UserDefaults.standard.object(forKey: DockerSessions.shareFolderKey) as? Bool ?? true) ? .on : .off
         submenu.addItem(share)
+        item.submenu = submenu
+        return item
+    }
+
+    /// Editors and IDEs that can open a folder, by bundle id; only installed ones are listed.
+    private static let externalEditors = [
+        "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92", "com.exafunction.windsurf", "dev.zed.Zed",
+        "com.apple.dt.Xcode", "com.jetbrains.intellij", "com.jetbrains.intellij.ce", "com.jetbrains.pycharm",
+        "com.jetbrains.pycharm.ce", "com.jetbrains.WebStorm", "com.jetbrains.goland", "com.jetbrains.rider",
+        "com.jetbrains.rustrover", "com.jetbrains.datagrip", "com.jetbrains.fleet", "com.sublimetext.4",
+        "com.panic.Nova", "com.barebones.bbedit", "com.macromates.TextMate", "com.apple.TextEdit",
+    ]
+
+    private static func externalEditorsItem(_ owner: BaseTerminalController) -> NSMenuItem? {
+        guard let folder = owner.focusedSurface?.pwd else { return nil }
+        let workspace = NSWorkspace.shared
+        let apps = externalEditors.compactMap { workspace.urlForApplication(withBundleIdentifier: $0) }
+        guard !apps.isEmpty else { return nil }
+        let item = NSMenuItem(title: "Open Folder In", action: nil, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: "arrow.up.forward.app", accessibilityDescription: nil)
+        let submenu = NSMenu()
+        for app in apps {
+            let icon = workspace.icon(forFile: app.path)
+            icon.size = NSSize(width: 16, height: 16)
+            submenu.addItem(ClosureMenuItem(FileManager.default.displayName(atPath: app.path), image: icon) {
+                workspace.open([URL(fileURLWithPath: folder)], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+            })
+        }
         item.submenu = submenu
         return item
     }

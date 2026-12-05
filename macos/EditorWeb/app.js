@@ -1714,7 +1714,7 @@ window.app = {
     renderTree();
     renderStatus();
   },
-  openFile(path, line) { openFile(path, { line }); },
+  openFile(path, line) { openPickedAt(path, line); },
   setTheme(theme) { applyTheme(theme); },
   agentItems(items, reset) { agentItems(items, reset); },
   agentChange(change) { agentChange(change); },

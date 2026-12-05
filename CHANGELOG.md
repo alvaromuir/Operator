@@ -6,6 +6,8 @@ What changed in each Operator (formerly Operator) release. Work in progress coll
 
 ## Unreleased
 
+- **⌘-click a file path to open it in Operator.** A path the terminal prints — `src/app.ts`, `main.swift:42`, `file://` links — now opens in the tab's Code Editor at that line, instead of leaving Operator. Pick **Neovim** (opens in a split) or **Default App** in **Settings → Files**.
+- **Editors in the new-session menu.** The ▾ arrow beside **New** now has **Code Editor** (the built-in editor on this tab's folder), **Neovim** (when installed), and **Open Folder In**, which lists the editors and IDEs you have installed.
 - **About credits Operator's author.** The About window now reads "Operator by Alvaro Muir, extending Ghostty by Mitchell Hashimoto and its contributors."
 - **Sweeping animations move at second-hand speed.** The activity bar, spinner, and bracket animations now run at one revolution or pass per 60 seconds — the pace of a clock's second hand — with constant-speed (linear) motion throughout.
 - **Split Right and Split Down in the new-session menu.** The ▾ arrow beside **New** now includes **Split Right** and **Split Down**, so you can open a second pane in the same window without right-clicking or using the menu bar.
