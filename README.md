@@ -401,6 +401,10 @@ terminal theme.
   each.
 - **AI POV:** replay a session as if you were at the agent's keyboard: files opening, code
   being typed, commands running.
+- **Open files from the terminal:** ⌘-click a path the terminal prints (`src/app.ts`,
+  `main.swift:42`) and it opens in the editor at that line. **Settings → Files** can send it
+  to Neovim in a split, or to the default app, instead. The ▾ beside **New** also opens the
+  editor, Neovim, or any installed editor or IDE on the tab's folder.
 
 #### Code map
 
@@ -839,7 +843,8 @@ ligatures, shell integration, AppleScript and Shortcuts. Your Ghostty config wor
 All of the sidebar's animations run in Core Animation, so the app does almost no work per
 frame. Anything you can't see pauses: background tabs, hidden and minimized windows. With
 six agents working at once, Operator uses about **1–3% CPU** (measured on an
-Apple silicon MacBook).
+Apple silicon MacBook). **Settings → Look → Animation** turns the decoration down to
+**Status only**, or **Off** for no motion at all.
 
 ## Security and privacy
 

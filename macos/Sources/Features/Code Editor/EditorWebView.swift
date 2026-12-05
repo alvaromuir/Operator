@@ -70,6 +70,7 @@ final class EditorWebView: WKWebView {
 
     func openFile(_ path: String, line: Int? = nil) {
         if files.root == nil { openFolder((path as NSString).deletingLastPathComponent) }
+        files.allowedFiles.insert((path as NSString).standardizingPath)
         run("app.openFile(\(Self.js(path)), \(line.map(String.init) ?? "undefined"))")
     }
 

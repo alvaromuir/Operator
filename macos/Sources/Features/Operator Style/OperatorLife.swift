@@ -62,8 +62,8 @@ final class AgentPulse: ObservableObject {
 // MARK: - The living sigil
 
 /// The sidebar's sigil, awake: its core beats faster the more agents work, one cyan pixel
-/// orbits it for each working agent, it glows amber while one waits for you, and it flares
-/// gold when one finishes.
+/// orbits it for each working agent (a lap a minute, ticking like a second hand), it glows
+/// amber while one waits for you, and it flares gold when one finishes.
 struct LivingSigil: View {
     var size: CGFloat = 26
     @ObservedObject private var pulse = AgentPulse.shared
@@ -79,15 +79,23 @@ struct LivingSigil: View {
                 // The 1.6 s finish flare: brief, so SwiftUI draws it.
                 TimelineView(OperatorClock.schedule(every: OperatorClock.beat)) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
-                    frame(glow: glowLevel(at: t), orbit: t * orbitSpeed / (2 * .pi), waiting: Int(t / 0.32) % 2 == 0, flareAt: context.date)
+                    frame(glow: glowLevel(at: t), orbit: (t * Double(Self.orbitSteps) / Self.orbitSeconds).rounded(.down) / Double(Self.orbitSteps), waiting: Int(t / 0.32) % 2 == 0, flareAt: context.date)
                 }
             } else if animating {
-                // Working or waiting: one loop rendered once and played by Core Animation.
+                // Working or waiting: two loops rendered once and played by Core Animation, the
+                // glow on the beat and the orbit on its own minute-long, one-tick-a-second loop.
                 let frames = loopFrames
-                FilmStrip(key: "sigil|\(animStyleKey)|\(min(pulse.working, 6))|\(pulse.waiting > 0)|\(size)", frames: frames,
-                          frameDuration: OperatorClock.beat, size: CGSize(width: size, height: size * 31 / 32)) { index in
-                    let phase = Double(index) / Double(frames)
-                    frame(glow: level(phase * Double(glowCycles(frames))), orbit: phase, waiting: (index / 4) % 2 == 0, flareAt: nil)
+                let film = CGSize(width: size, height: size * 31 / 32)
+                ZStack {
+                    FilmStrip(key: "sigil|\(animStyleKey)|\(min(pulse.working, 6))|\(pulse.waiting > 0)|\(size)", frames: frames,
+                              frameDuration: OperatorClock.beat, size: film) { index in
+                        let phase = Double(index) / Double(frames)
+                        frame(glow: level(phase * Double(glowCycles(frames))), orbit: nil, waiting: (index / 4) % 2 == 0, flareAt: nil)
+                    }
+                    FilmStrip(key: "sigil-orbit|\(animStyleKey)|\(min(pulse.working, 6))|\(size)", frames: Self.orbitSteps,
+                              frameDuration: Self.orbitSeconds / Double(Self.orbitSteps), size: film) { index in
+                        orbitFrame(Double(index) / Double(Self.orbitSteps))
+                    }
                 }
             } else {
                 frame(glow: glowLevel(at: Date().timeIntervalSinceReferenceDate), orbit: 0, waiting: true, flareAt: nil)
@@ -97,13 +105,14 @@ struct LivingSigil: View {
         .help(help)
     }
 
-    /// One frame of the sigil: `glow` 0…1, `orbit` in turns, the amber ticks on or off.
-    private func frame(glow: Double, orbit: Double, waiting: Bool, flareAt: Date?) -> some View {
+    /// One frame of the sigil: `glow` 0…1, `orbit` in turns (nil: drawn by its own loop),
+    /// the amber ticks on or off.
+    private func frame(glow: Double, orbit: Double?, waiting: Bool, flareAt: Date?) -> some View {
         ZStack {
             glowView(glow)
             OperatorSigil(size: size, alive: false)
             Canvas { gc, canvas in
-                orbiters(gc, canvas, turns: orbit)
+                if let orbit { orbiters(gc, canvas, turns: orbit) }
                 if waiting { waitingTicks(gc, canvas) }
                 if let flareAt { flare(gc, canvas, flareAt) }
             }
@@ -114,13 +123,22 @@ struct LivingSigil: View {
     }
 
     private var glowPeriod: Double { pulse.working > 0 ? max(0.45, 1.5 / Double(1 + pulse.working)) : 2.8 }
-    private var orbitSpeed: Double { 1.6 + Double(min(pulse.working, 6)) * 0.25 }
 
-    /// The loop: one orbit while agents work (or one slow breath while one only waits),
-    /// in whole beats and a multiple of the amber blink.
+    /// The orbit: a lap a minute in one-second ticks, like a clock's second hand.
+    static let orbitSeconds: Double = 60
+    static let orbitSteps = 60
+
+    /// Just the orbiting pixels, for the orbit's own loop.
+    private func orbitFrame(_ turns: Double) -> some View {
+        Canvas { gc, canvas in orbiters(gc, canvas, turns: turns) }
+            .frame(width: size * 1.6, height: size * 1.6)
+            .allowsHitTesting(false)
+            .frame(width: size, height: size * 31 / 32)
+    }
+
+    /// The glow's loop: one breath, in whole beats and a multiple of the amber blink.
     private var loopFrames: Int {
-        let seconds = pulse.working > 0 ? 2 * .pi / orbitSpeed : glowPeriod
-        return max(8, Int((seconds / OperatorClock.beat / 8).rounded()) * 8)
+        max(8, Int((glowPeriod / OperatorClock.beat / 8).rounded()) * 8)
     }
 
     /// Whole breaths per loop, so the glow joins up where the loop repeats.
@@ -166,11 +184,11 @@ struct LivingSigil: View {
 
         // Idle ghost: one faint orbiter so the selected animation style is visible at rest.
         if count == 0 {
-            let angle = (turns * 2 * .pi / (2 * .pi / 32)).rounded(.down) * (2 * .pi / 32)
+            let angle = (turns * 2 * .pi / (2 * .pi / Double(Self.orbitSteps))).rounded(.down) * (2 * .pi / Double(Self.orbitSteps))
             switch currentStyle {
             case .original, .comet:
                 for trail in 0..<3 {
-                    let a = (((turns - Double(trail) * 0.2) * 2 * .pi) / (2 * .pi / 32)).rounded(.down) * (2 * .pi / 32)
+                    let a = (((turns - Double(trail) * 0.2) * 2 * .pi) / (2 * .pi / Double(Self.orbitSteps))).rounded(.down) * (2 * .pi / Double(Self.orbitSteps))
                     let x = center.x + CGFloat(cos(a)) * radius
                     let y = center.y + CGFloat(sin(a)) * radius * 0.92
                     gc.fill(Path(CGRect(x: (x - pixel / 2).rounded(), y: (y - pixel / 2).rounded(), width: pixel, height: pixel)),
@@ -210,7 +228,7 @@ struct LivingSigil: View {
             for i in 0..<count {
                 for trail in 0..<4 {
                     let raw = turns * 2 * .pi + Double(i) * 2 * .pi / Double(count) - Double(trail) * 0.2
-                    let angle = (raw / (2 * .pi / 32)).rounded(.down) * (2 * .pi / 32)
+                    let angle = (raw / (2 * .pi / Double(Self.orbitSteps))).rounded(.down) * (2 * .pi / Double(Self.orbitSteps))
                     let x = center.x + CGFloat(cos(angle)) * radius
                     let y = center.y + CGFloat(sin(angle)) * radius * 0.92
                     gc.fill(Path(CGRect(x: (x - pixel / 2).rounded(), y: (y - pixel / 2).rounded(), width: pixel, height: pixel)),
@@ -252,10 +270,10 @@ struct LivingSigil: View {
             }
 
         case .comet:
-            // Single bright comet head + 3 fading tail pixels, orbiting fast.
+            // Single bright comet head + 3 fading tail pixels.
             for trail in 0..<4 {
                 let raw = turns * 2 * .pi - Double(trail) * 0.22
-                let angle = (raw / (2 * .pi / 32)).rounded(.down) * (2 * .pi / 32)
+                let angle = (raw / (2 * .pi / Double(Self.orbitSteps))).rounded(.down) * (2 * .pi / Double(Self.orbitSteps))
                 let x = center.x + CGFloat(cos(angle)) * radius
                 let y = center.y + CGFloat(sin(angle)) * radius * 0.92
                 let p = trail == 0 ? pixel * 1.3 : pixel

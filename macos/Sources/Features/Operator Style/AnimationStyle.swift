@@ -45,8 +45,23 @@ extension UserDefaults {
 /// Context-menu items — right-click the sigil to change style.
 struct AnimationStyleMenuItems: View {
     @AppStorage(UserDefaults.animStyleKey) private var styleKey: String = AnimationStyle.original.rawValue
+    @ObservedObject private var settings = OperatorSettings.shared
 
     var body: some View {
+        ForEach(OperatorMotionLevel.allCases) { level in
+            Button {
+                settings.motion = level
+            } label: {
+                HStack {
+                    Text("Motion: \(level.title)")
+                    if settings.motion == level {
+                        Spacer()
+                        Image(systemName: "checkmark")
+                    }
+                }
+            }
+        }
+        Divider()
         ForEach(AnimationStyle.allCases) { style in
             Button {
                 styleKey = style.rawValue

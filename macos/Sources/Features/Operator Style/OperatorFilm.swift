@@ -73,6 +73,12 @@ struct FilmStrip<Frame: View>: NSViewRepresentable {
             film.contentsGravity = .center
             film.magnificationFilter = .nearest
             layer?.addSublayer(film)
+            NotificationCenter.default.addObserver(self, selector: #selector(motionDidChange),
+                                                   name: OperatorSettings.motionDidChange, object: nil)
+        }
+
+        @objc private func motionDidChange() {
+            if let playing { play(playing.images, scale: playing.scale, duration: playing.duration) }
         }
 
         @available(*, unavailable)
@@ -94,7 +100,7 @@ struct FilmStrip<Frame: View>: NSViewRepresentable {
             film.contentsScale = scale
             film.contents = images.first
             film.removeAnimation(forKey: "film")
-            guard images.count > 1, !MotionTest.off.contains("film") else { return }
+            guard images.count > 1, !MotionTest.isOff("film") else { return }
             film.addLoop(discrete("contents", images), duration: duration, key: "film")
         }
 
@@ -184,7 +190,11 @@ struct FrameLights: NSViewRepresentable {
             wantsLayer = true
             layer?.masksToBounds = false
             layer?.addSublayer(corners)
+            NotificationCenter.default.addObserver(self, selector: #selector(motionDidChange),
+                                                   name: OperatorSettings.motionDidChange, object: nil)
         }
+
+        @objc private func motionDidChange() { if window != nil { rebuild() } }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError() }
@@ -222,7 +232,7 @@ struct FrameLights: NSViewRepresentable {
                 }
             }
             corners.removeAnimation(forKey: "pulse")
-            if (pulse || breathe) && !MotionTest.off.contains("frame") {
+            if (pulse || breathe) && !MotionTest.isOff("frame") {
                 // Needs you: a clear but smooth amber pulse. Working: a slow breath.
                 let animation = CABasicAnimation(keyPath: "opacity")
                 animation.fromValue = 1
@@ -268,7 +278,11 @@ struct BracketLights: NSViewRepresentable {
             wantsLayer = true
             layer?.masksToBounds = false
             [spine, ticks, fall].forEach { layer?.addSublayer($0) }
+            NotificationCenter.default.addObserver(self, selector: #selector(motionDidChange),
+                                                   name: OperatorSettings.motionDidChange, object: nil)
         }
+
+        @objc private func motionDidChange() { if window != nil { rebuild() } }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError() }
@@ -308,14 +322,14 @@ struct BracketLights: NSViewRepresentable {
                 ticks.addSublayer(bar)
             }
             ticks.removeAnimation(forKey: "blink")
-            if state == .waiting {
+            if state == .waiting && !MotionTest.isOff("blink") {
                 let animation = discrete("opacity", [1.0, 0.25])
                 animation.keyTimes = [0, 0.5]
                 ticks.addLoop(animation, duration: 0.6, key: "blink")
             }
             fall.frame = bounds
             fall.sublayers?.forEach { $0.removeFromSuperlayer() }
-            if state == .working && h > 20 && !MotionTest.off.contains("bracket") {
+            if state == .working && h > 20 && !MotionTest.isOff("bracket") {
                 let animStyle = AnimationStyle(rawValue: UserDefaults.standard.string(forKey: UserDefaults.animStyleKey) ?? "") ?? .original
                 switch animStyle {
                 case .original, .radar:

@@ -160,6 +160,8 @@ enum OperatorMotionLevel: String, CaseIterable, Identifiable {
     case full
     /// Only what tells you something: spinners and pulsing status dots.
     case status
+    /// Nothing moves; status shows by color alone.
+    case off
 
     var id: String { rawValue }
 
@@ -167,6 +169,7 @@ enum OperatorMotionLevel: String, CaseIterable, Identifiable {
         switch self {
         case .full: return "Full"
         case .status: return "Status only"
+        case .off: return "Off"
         }
     }
 }
@@ -179,6 +182,8 @@ final class OperatorSettings: ObservableObject {
     static let featuresDidChange = Notification.Name("com.alvaromuir.operator.featuresDidChange")
 
     static let motionKey = "ExtremeMotionLevel"
+    /// Posted when the motion level changes, so running Core Animation loops start or stop.
+    static let motionDidChange = Notification.Name("com.alvaromuir.operator.motionDidChange")
 
     /// Where the hooks look to see a feature is off (they can't read the app's defaults).
     static var flagsFolder: URL {
@@ -223,6 +228,7 @@ final class OperatorSettings: ObservableObject {
         set {
             objectWillChange.send()
             UserDefaults.standard.set(newValue.rawValue, forKey: Self.motionKey)
+            NotificationCenter.default.post(name: Self.motionDidChange, object: nil)
         }
     }
 
