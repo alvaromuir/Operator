@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// What the orchestrator makes of a headless Claude Code or Codex run: the answer's JSON,
 /// the session to resume, or what went wrong.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The order a tile's processes are stopped and continued in: the shell before what it runs
 /// when pausing, and after it when resuming, so it never sees its job stop.

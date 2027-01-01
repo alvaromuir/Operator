@@ -140,7 +140,7 @@ class OperatorVeniceTests(unittest.TestCase):
         (self.root / "venice-proxy.json").write_text(json.dumps({"port": self.server.server_address[1], "token": self.token}, separators=(",", ":")))
 
     def run_cli(self, *args, **env):
-        environment = {"HOME": str(self.home), "PATH": f"{self.bin}:/usr/bin:/bin:/opt/homebrew/bin", "TELLURION_TEST_HOME": str(self.home),
+        environment = {"HOME": str(self.home), "PATH": f"{self.bin}:/usr/bin:/bin:/opt/homebrew/bin", "OPERATOR_TEST_HOME": str(self.home),
                        "FAKE_LOG": str(self.log), "FAKE_BUNDLED": str(self.home / "bundled.json"), **env}
         return subprocess.run([str(HERE / "operator"), "venice", "codex", *args], env=environment, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
 
@@ -151,7 +151,7 @@ class OperatorVeniceTests(unittest.TestCase):
         return dict(line.split("=", 1) for line in Path(str(self.log) + ".env").read_text().splitlines() if "=" in line)
 
     def test_sends_codex_to_the_proxy_for_this_run_only(self):
-        result = self.run_cli("resume", "some-id", TELLURION_VENICE_MODEL="chosen-model")
+        result = self.run_cli("resume", "some-id", OPERATOR_VENICE_MODEL="chosen-model")
         self.assertEqual(result.returncode, 0, result.stderr)
         argv = self.argv()
         joined = "\n".join(argv)
@@ -159,18 +159,18 @@ class OperatorVeniceTests(unittest.TestCase):
         self.assertIn('analytics.enabled=false', argv)
         self.assertIn('features.apps=false', argv)
         self.assertIn(f'base_url="http://127.0.0.1:{self.server.server_address[1]}/api/v1"', joined)
-        self.assertIn('env_key="TELLURION_VENICE_TOKEN"', joined)
+        self.assertIn('env_key="OPERATOR_VENICE_TOKEN"', joined)
         self.assertIn('wire_api="responses"', joined)
         self.assertEqual(argv[argv.index("-m") + 1], "chosen-model")
         self.assertEqual(argv[-2:], ["resume", "some-id"], "codex's own arguments stay last")
         self.assertNotIn(self.token, joined, "the token isn't on a command line")
-        self.assertEqual(self.child_env()["TELLURION_VENICE_TOKEN"], self.token)
-        self.assertIn('shell_environment_policy.set.TELLURION_VENICE_TOKEN=""', argv, "commands the agent runs don't get it")
+        self.assertEqual(self.child_env()["OPERATOR_VENICE_TOKEN"], self.token)
+        self.assertIn('shell_environment_policy.set.OPERATOR_VENICE_TOKEN=""', argv, "commands the agent runs don't get it")
         self.assertIn(f'model_catalog_json="{self.root}/venice/codex-catalog.json"', argv)
         self.assertFalse((self.home / ".codex").exists(), "Codex's own folder isn't touched")
 
     def test_memory_and_computer_use_are_off_by_default(self):
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         argv = self.argv()
         self.assertIn('features.memories=false', argv)
         self.assertIn('memories.generate_memories=false', argv)
@@ -181,7 +181,7 @@ class OperatorVeniceTests(unittest.TestCase):
     def test_memory_can_be_used_but_is_never_written_from_venice(self):
         (self.root / "venice").mkdir(exist_ok=True)
         (self.root / "venice" / "use-codex-memory").touch()
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         argv = self.argv()
         self.assertNotIn('features.memories=false', argv)
         self.assertIn('memories.generate_memories=false', argv)
@@ -190,14 +190,14 @@ class OperatorVeniceTests(unittest.TestCase):
     def test_computer_use_can_be_allowed(self):
         (self.root / "venice").mkdir(exist_ok=True)
         (self.root / "venice" / "allow-computer-use").touch()
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         joined = "\n".join(self.argv())
         self.assertNotIn('computer_use', joined)
         self.assertNotIn('cua_repl', joined)
         self.assertIn('features.memories=false', joined, "each switch is its own")
 
     def test_secret_files_are_out_of_reach_by_default(self):
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         argv = self.argv()
         self.assertIn('default_permissions="operator-venice"', argv)
         self.assertIn('permissions.operator-venice.extends=":workspace"', argv)
@@ -210,7 +210,7 @@ class OperatorVeniceTests(unittest.TestCase):
 
     def test_a_sandbox_flag_keeps_secret_files_out_of_reach(self):
         for flag in (["--sandbox", "workspace-write"], ["-s", "workspace-write"], ["--sandbox=workspace-write"], ["-sworkspace-write"]):
-            result = self.run_cli(*flag, "exec", "hi", TELLURION_VENICE_MODEL="chosen-model")
+            result = self.run_cli(*flag, "exec", "hi", OPERATOR_VENICE_MODEL="chosen-model")
             self.assertEqual(result.returncode, 0, result.stderr)
             argv = self.argv()
             self.assertIn('default_permissions="operator-venice"', argv, flag)
@@ -219,7 +219,7 @@ class OperatorVeniceTests(unittest.TestCase):
             self.assertEqual(argv[-2:], ["exec", "hi"])
 
     def test_read_only_stays_read_only(self):
-        self.run_cli("exec", "--sandbox", "read-only", "hi", TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli("exec", "--sandbox", "read-only", "hi", OPERATOR_VENICE_MODEL="chosen-model")
         argv = self.argv()
         self.assertIn('permissions.operator-venice.extends=":read-only"', argv)
         self.assertEqual(argv[-2:], ["exec", "hi"])
@@ -229,47 +229,47 @@ class OperatorVeniceTests(unittest.TestCase):
                       ["--dangerously-bypass-approvals-and-sandbox"], ["--yolo"], ["-c", 'default_permissions=":workspace"'],
                       ["-c", 'permissions.operator-venice.extends=":danger-full-access"'], ["--config=default_permissions=x"], ["--sandbox", "nonsense"]):
             Path(str(self.log) + ".argv").unlink(missing_ok=True)
-            result = self.run_cli(*flags, TELLURION_VENICE_MODEL="chosen-model")
+            result = self.run_cli(*flags, OPERATOR_VENICE_MODEL="chosen-model")
             self.assertNotEqual(result.returncode, 0, flags)
             self.assertIn("Let it read secret files", result.stderr, flags)
             self.assertFalse(Path(str(self.log) + ".argv").exists(), "Codex doesn't start")
 
     def test_the_same_words_in_a_prompt_are_not_refused(self):
-        result = self.run_cli("exec", "permissions.py needs a fix", TELLURION_VENICE_MODEL="chosen-model")
+        result = self.run_cli("exec", "permissions.py needs a fix", OPERATOR_VENICE_MODEL="chosen-model")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.argv()[-1], "permissions.py needs a fix")
-        result = self.run_cli("-c", "model_reasoning_effort=low", "exec", "hi", TELLURION_VENICE_MODEL="chosen-model")
+        result = self.run_cli("-c", "model_reasoning_effort=low", "exec", "hi", OPERATOR_VENICE_MODEL="chosen-model")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.argv()[-4:], ["-c", "model_reasoning_effort=low", "exec", "hi"])
 
     def test_flags_are_codexs_own_once_secret_files_are_allowed(self):
         (self.root / "venice").mkdir(exist_ok=True)
         (self.root / "venice" / "allow-secret-files").touch()
-        result = self.run_cli("--sandbox", "danger-full-access", TELLURION_VENICE_MODEL="chosen-model")
+        result = self.run_cli("--sandbox", "danger-full-access", OPERATOR_VENICE_MODEL="chosen-model")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.argv()[-2:], ["--sandbox", "danger-full-access"])
 
     def test_everything_after_a_bare_separator_is_left_alone(self):
-        self.run_cli("exec", "--", "--sandbox", "danger-full-access", TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli("exec", "--", "--sandbox", "danger-full-access", OPERATOR_VENICE_MODEL="chosen-model")
         self.assertEqual(self.argv()[-4:], ["exec", "--", "--sandbox", "danger-full-access"])
 
     def test_secret_files_can_be_allowed(self):
         (self.root / "venice").mkdir(exist_ok=True)
         (self.root / "venice" / "allow-secret-files").touch()
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         joined = "\n".join(self.argv())
         self.assertNotIn('default_permissions', joined)
         self.assertNotIn('operator-venice', joined)
         self.assertIn('features.memories=false', joined, "each switch is its own")
 
     def test_web_search_is_off_by_default(self):
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         self.assertNotIn("operator_search", "\n".join(self.argv()))
 
     def test_web_search_can_be_turned_on(self):
         (self.root / "venice").mkdir(exist_ok=True)
         (self.root / "venice" / "use-web-search").touch()
-        self.run_cli(TELLURION_VENICE_MODEL="chosen-model")
+        self.run_cli(OPERATOR_VENICE_MODEL="chosen-model")
         argv = self.argv()
         setting = next(a for a in argv if a.startswith("mcp_servers.operator_search="))
         self.assertIn('venice-search.py', setting)
@@ -281,7 +281,7 @@ class OperatorVeniceTests(unittest.TestCase):
                            ("curl", 'exit 0\n'), ("openssl", 'echo abc123\n')):
             (fake / name).write_text("#!/bin/sh\n" + body)
             (fake / name).chmod(0o755)
-        environment = {"HOME": str(self.home), "PATH": f"{fake}:/usr/bin:/bin", "TELLURION_TEST_HOME": str(self.home),
+        environment = {"HOME": str(self.home), "PATH": f"{fake}:/usr/bin:/bin", "OPERATOR_TEST_HOME": str(self.home),
                        "FAKE_DOCKER_LOG": str(self.log) + ".docker", **self.search_env}
         return subprocess.run([str(HERE / "operator"), "venice", "search", *args], env=environment, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
 
@@ -348,37 +348,37 @@ class OperatorVeniceTests(unittest.TestCase):
 
     def test_a_model_on_the_command_line_wins(self):
         for arguments in (["-m", "mine"], ["--model", "mine"], ["--model=mine"], ["-mmine"]):
-            self.assertEqual(self.run_cli(*arguments, TELLURION_VENICE_MODEL="other").returncode, 0)
+            self.assertEqual(self.run_cli(*arguments, OPERATOR_VENICE_MODEL="other").returncode, 0)
             self.assertEqual(self.argv().count("other"), 0, arguments)
             self.assertEqual(self.argv()[-len(arguments):], arguments)
 
     def test_a_bad_model_name_stops_it(self):
         for name in ("--evil", "a b", "$(id)", "a;b"):
-            result = self.run_cli(TELLURION_VENICE_MODEL=name)
+            result = self.run_cli(OPERATOR_VENICE_MODEL=name)
             self.assertEqual(result.returncode, 1, name)
             self.assertIn("can't be right", result.stderr)
         self.assertFalse(Path(str(self.log) + ".argv").exists())
 
     def test_without_a_catalog_codex_still_runs_and_it_says_whats_lost(self):
-        result = self.run_cli(TELLURION_VENICE_MODEL="m", FAKE_DEBUG_FAILS="1")
+        result = self.run_cli(OPERATOR_VENICE_MODEL="m", FAKE_DEBUG_FAILS="1")
         self.assertEqual(result.returncode, 0)
         self.assertIn("apply_patch", result.stderr)
         self.assertFalse(any("model_catalog_json" in argument for argument in self.argv()))
 
     def test_never_falls_back_to_plain_codex_when_it_cant_reach_the_proxy(self):
         (self.root / "venice-proxy.json").unlink()
-        result = self.run_cli(TELLURION_VENICE_MODEL="m")
+        result = self.run_cli(OPERATOR_VENICE_MODEL="m")
         self.assertEqual(result.returncode, 1)
         self.assertIn("isn't connected", result.stderr)
         self.write_info()
         info = json.loads((self.root / "venice-proxy.json").read_text())
         info["port"] = 1
         (self.root / "venice-proxy.json").write_text(json.dumps(info, separators=(",", ":")))
-        result = self.run_cli(TELLURION_VENICE_MODEL="m")
+        result = self.run_cli(OPERATOR_VENICE_MODEL="m")
         self.assertEqual(result.returncode, 1)
         self.assertIn("isn't running", result.stderr)
         (self.root / "venice-proxy.json").write_text('{"port":"; rm -rf x","token":"$(id)"}')
-        result = self.run_cli(TELLURION_VENICE_MODEL="m")
+        result = self.run_cli(OPERATOR_VENICE_MODEL="m")
         self.assertEqual(result.returncode, 1)
         self.assertFalse(Path(str(self.log) + ".argv").exists())
 
@@ -404,7 +404,7 @@ class ZshWrapperTests(unittest.TestCase):
         cli.chmod(0o755)
 
     def zsh(self, script, **env):
-        environment = {"HOME": str(self.home), "PATH": f"{self.path}:/usr/bin:/bin", "TELLURION_TEST_HOME": str(self.home),
+        environment = {"HOME": str(self.home), "PATH": f"{self.path}:/usr/bin:/bin", "OPERATOR_TEST_HOME": str(self.home),
                        "GHOSTTY_EXTREME_AGENT_EVENTS": "1", "GHOSTTY_EXTREME_EVENT_TOKEN": "t", **env}
         return subprocess.run(["/bin/zsh", "-f", "-c", f'source "{HERE}/operator.zsh"; {script}'], env=environment,
                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20)
@@ -414,7 +414,7 @@ class ZshWrapperTests(unittest.TestCase):
 
     def test_a_pane_on_venice_goes_through_operator(self):
         self.install_cli()
-        self.assertEqual(self.zsh("codex resume abc", TELLURION_CODEX_BACKEND="venice").returncode, 0)
+        self.assertEqual(self.zsh("codex resume abc", OPERATOR_CODEX_BACKEND="venice").returncode, 0)
         self.assertEqual(self.logged(), "operator venice codex resume abc\n")
 
     def test_any_other_pane_runs_plain_codex(self):
@@ -424,7 +424,7 @@ class ZshWrapperTests(unittest.TestCase):
         self.assertIn("resume abc", self.logged())
 
     def test_without_the_command_it_stops_instead_of_using_plain_codex(self):
-        result = self.zsh("codex; print -r -- rc=$?", TELLURION_CODEX_BACKEND="venice")
+        result = self.zsh("codex; print -r -- rc=$?", OPERATOR_CODEX_BACKEND="venice")
         self.assertIn("rc=1", result.stdout)
         self.assertIn("Check Setup", result.stderr)
         self.assertEqual(self.logged(), "")
@@ -465,7 +465,7 @@ class VeniceChatTests(unittest.TestCase):
             root = Path(folder) / ".operator"
             root.mkdir()
             (root / "venice-proxy.json").write_text('{"port":4242,"token":"tok"}')
-            with unittest.mock.patch.dict(os.environ, {"TELLURION_TEST_HOME": folder}):
+            with unittest.mock.patch.dict(os.environ, {"OPERATOR_TEST_HOME": folder}):
                 chat.configure("venice", None)
         self.assertEqual(chat.BASE, "http://127.0.0.1:4242/api")
         self.assertEqual(chat.HEADERS["Authorization"], "Bearer tok")

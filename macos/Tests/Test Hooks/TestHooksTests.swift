@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The test log that test copies write to (`OPERATOR_TEST_LOG`): every writer appends
 /// through `TestHooks.note`, so lines from different hooks never overwrite each other.

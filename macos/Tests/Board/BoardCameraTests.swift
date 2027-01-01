@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The camera math: what the board zooms to or reveals lands in the part of the view above
 /// the agent bar, not under it.

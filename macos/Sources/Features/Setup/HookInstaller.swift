@@ -45,11 +45,10 @@ enum HookInstaller {
             ("localhost", binFolder),
             ("localhost-run", binFolder),
             ("operator", binFolder),
-            ("operator", binFolder),
         ]
     }
 
-    private static let executables: Set<String> = ["agent-hook.sh", "agent-event.py", "local-chat.py", "localhost", "localhost-run", "operator", "operator"]
+    private static let executables: Set<String> = ["agent-hook.sh", "agent-event.py", "local-chat.py", "localhost", "localhost-run", "operator"]
 
     // MARK: Hook files
 

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The saved board file (see BoardStore) across builds. `released` (tiles away in classic
 /// windows) is optional, so boards saved before it and after it load either way.

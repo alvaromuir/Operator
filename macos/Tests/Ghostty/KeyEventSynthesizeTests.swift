@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Ghostty
+@testable import Operator
 import GhosttyKit
 
 /// Tests for `Ghostty.Input.KeyEvent.init(synthesizing:...)`, the derivation

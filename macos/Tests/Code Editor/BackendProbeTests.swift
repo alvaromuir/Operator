@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The Backend view runs nothing that came with the project, and passes nothing from the
 /// project's files to a CLI as an option.

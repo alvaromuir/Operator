@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// The orchestrator's reply as the brain reads it, and the schema Claude Code is asked for.
 struct OrchestratorReplyTests {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tries release-checks.sh on files made to pass and made to fail."""
+import re
 import subprocess
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "release-checks.sh"
-SWITCHES = [f"TELLURION_TEST_SWITCH_{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXY"]
+SWITCHES = [f"OPERATOR_TEST_SWITCH_{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXY"]
 
 
 def run(*arguments):
@@ -76,7 +77,7 @@ class TestSwitches(Folder):
         return run("test-switches", self.binary, self.sources)
 
     def test_a_binary_without_them_passes(self):
-        result = self.check(b"\x00\xff code \x00TELLURION_TEST_HOME\x00TELLURION_VENICE_TOKEN\x00")
+        result = self.check(b"\x00\xff code \x00OPERATOR_TEST_HOME\x00OPERATOR_VENICE_TOKEN\x00")
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
 
     def test_one_switch_is_enough_to_fail_and_is_named(self):
@@ -100,14 +101,14 @@ class TestSwitches(Folder):
         self.assertEqual(result.returncode, 0)
 
     def test_a_rename_is_followed(self):
-        renamed = [name.replace("TELLURION_", "NEWNAME_") + "_X" for name in SWITCHES]
+        renamed = [name.replace("OPERATOR_", "NEWNAME_") + "_X" for name in SWITCHES]
         self.write_sources(renamed)
         self.assertEqual(self.check(SWITCHES[0].encode()).returncode, 0)
         self.assertEqual(self.check(renamed[0].encode()).returncode, 1)
 
     def test_a_name_swift_hides_is_not_searched(self):
-        self.write_sources(SWITCHES + ["TELLURION_DEMO"])
-        self.assertEqual(self.check(b"\x00TELLURION_DEMO\x00").returncode, 0)
+        self.write_sources(SWITCHES + ["OPERATOR_DEMO"])
+        self.assertEqual(self.check(b"\x00OPERATOR_DEMO\x00").returncode, 0)
 
     def test_too_few_names_is_a_failure_not_a_pass(self):
         self.write_sources(SWITCHES[:19])
@@ -156,8 +157,16 @@ class TestSwitches(Folder):
             ["grep", "-rhoE", r'(value|flag)\("[A-Z][A-Z0-9_]*"\)', "--include=*.swift", str(HERE / "macos" / "Sources")],
             capture_output=True, text=True).stdout.split()
         for name in {line.split('"')[1] for line in names}:
-            self.assertRegex(name, r"^TELLURION_(TEST|DEMO|PHONE)_?")
-            self.assertNotEqual(name, "TELLURION_TEST_HOME", "the release keeps this one")
+            self.assertRegex(name, r"^OPERATOR_(TEST|DEMO|PHONE)_?")
+            self.assertNotEqual(name, "OPERATOR_TEST_HOME", "the release keeps this one")
+
+
+class InstalledHooks(unittest.TestCase):
+    def test_every_file_the_app_installs_is_in_the_repo(self):
+        installer = HERE / "macos/Sources/Features/Setup/HookInstaller.swift"
+        names = re.findall(r'\("([^"]+)", (?:hooks|bin)Folder\)', installer.read_text())
+        self.assertIn("operator", names)
+        self.assertEqual([name for name in names if not (HERE / "agent-hooks" / name).is_file()], [])
 
 
 if __name__ == "__main__":

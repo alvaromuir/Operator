@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Git commands the app runs by itself ignore the programs a repository's own config names.
 struct GitGuardTests {

@@ -2,7 +2,7 @@
 """Tells Codex about the models on this Mac, so they get the tools its own models get.
 
 Usage: local-catalog.py --provider ollama|lmstudio --codex CODEX --out FOLDER [--model NAME] [--base URL]
-       (`tellurion local codex` runs it)
+       (`operator local codex` runs it)
 
 Codex treats a model it doesn't know with fallback settings, which leave out apply_patch and take
 its context to be what Codex's own models have. So this writes FOLDER/codex-catalog.json for

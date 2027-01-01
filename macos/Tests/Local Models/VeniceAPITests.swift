@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// What a key and a model's name may look like, reading Venice's list, and what the proxy lets
 /// through and changes.

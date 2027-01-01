@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Undoing what Setup wrote: the ~/.zshrc lines come out even after the user re-spaced
 /// them, nothing else does, and a config file is copied aside before every rewrite.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Operator's own files: written with their folder made, and a failed write reported (by
 /// returning false and logging) rather than dropped.

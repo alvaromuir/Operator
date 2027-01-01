@@ -14,8 +14,8 @@ bin="$HOME/.operator/bin"
 mkdir -p "$hooks" "$bin"
 cp "$here/agent-hook.sh" "$here/operator.zsh" "$here/codex-hook.py" "$here/memory_context.py" \
    "$here/agent-event.py" "$here/opencode-plugin.js" "$here/venice-catalog.py" "$here/venice-search.py" "$hooks/"
-cp "$here/localhost" "$here/localhost-run" "$here/operator" "$here/operator" "$bin/"
-chmod +x "$hooks/agent-hook.sh" "$hooks/agent-event.py" "$bin/localhost" "$bin/localhost-run" "$bin/operator" "$bin/operator"
+cp "$here/localhost" "$here/localhost-run" "$here/operator" "$bin/"
+chmod +x "$hooks/agent-hook.sh" "$hooks/agent-event.py" "$bin/localhost" "$bin/localhost-run" "$bin/operator"
 # Before the rebrand the hooks lived in ~/.ghostty-custom; agents may still point there
 # (Codex ties its hook approvals to the exact command), so keep that copy current too.
 legacy="$HOME/.ghostty-custom/agent-hooks"

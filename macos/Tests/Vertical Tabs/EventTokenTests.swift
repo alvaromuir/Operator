@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Agent and localhost events are accepted only with this launch's token in them.
 struct EventTokenTests {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Filter programs a repository's own config names don't run when the app runs git, and
 /// neither do `ext::` remotes it rewrites a URL to.

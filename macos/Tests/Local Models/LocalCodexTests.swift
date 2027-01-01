@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// A pane on a model on this Mac stays there: what's typed into it, and how its sessions come back.
 struct LocalCodexTests {

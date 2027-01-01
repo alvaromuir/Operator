@@ -7,7 +7,7 @@
 
 import Testing
 import SwiftUI
-@testable import Ghostty
+@testable import Operator
 
 struct CommandPaletteFilterTests {
     private func option(

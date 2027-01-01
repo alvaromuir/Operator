@@ -20,7 +20,7 @@ LIMIT = 6000
 
 
 def home():
-    return Path(os.environ.get("TELLURION_TEST_HOME") or Path.home())
+    return Path(os.environ.get("OPERATOR_TEST_HOME") or Path.home())
 
 
 def repo_root(folder):

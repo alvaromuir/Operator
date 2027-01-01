@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// What a restored board tile types: only lines the app builds, never the board file's own.
 struct BoardResumeTests {

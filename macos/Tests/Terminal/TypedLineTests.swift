@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Lines the app types into a shell for you: only what it means to type.
 struct TypedLineTests {
