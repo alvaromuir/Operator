@@ -31,7 +31,7 @@ enum PaletteExtras {
     static func commandOptions(for surfaceView: Ghostty.SurfaceView) -> [CommandOption] {
         var options: [CommandOption] = []
         if let owner = TerminalWindows.controller(of: surfaceView.window) {
-            for kind in NewSessionKind.allCases {
+            for kind in NewSessionKind.offered() {
                 options.append(CommandOption(
                     title: "New Session: \(kind.title)",
                     description: owner is BoardController ? "Open a new tile running \(kind.title)" : "Open a new tab running \(kind.title)",

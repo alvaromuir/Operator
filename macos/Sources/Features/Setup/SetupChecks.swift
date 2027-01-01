@@ -310,7 +310,7 @@ final class SetupChecks: ObservableObject {
             ("gh", "Pull request status (coming in the Git panel)"), ("docker", "Isolated sessions"), ("hermes", "Hermes sessions"),
             ("jj", "jj repositories in the Git panel and Undo"),
         ]
-        for (tool, use) in optional {
+        for (tool, use) in optional where tool != "hermes" || OperatorSettings.isOn(.hermes) {
             if let path = tools[tool] {
                 checks.append(.init(id: "tool-" + tool, section: .tools, title: tool, status: .ok,
                                     detail: "\(use) · \(HookInstaller.display(URL(fileURLWithPath: path)))"))

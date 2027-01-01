@@ -4,15 +4,22 @@ import SwiftUI
 
 /// The kinds of session the sidebar's "New" menu can open, like Warp's new-session menu.
 enum NewSessionKind: CaseIterable, Identifiable {
-    case terminal
+    // Menu order: alphabetical by title, with the cloud agent in its own group.
     case claude
     case codex
-    case gemini
     case copilot
+    case gemini
     case hermes
+    case terminal
     case cloudClaude
 
     var id: Self { self }
+
+    /// The kinds the menu and the command palette offer: all of them, less Hermes when it's
+    /// turned off in Settings.
+    static func offered(hermes: Bool = OperatorSettings.isOn(.hermes)) -> [NewSessionKind] {
+        allCases.filter { $0 != .hermes || hermes }
+    }
 
     var title: String {
         switch self {
@@ -136,11 +143,11 @@ struct NewSessionMenu: View {
 enum NewSessionMenuBuilder {
     static func popUp(for owner: BaseTerminalController) {
         let menu = NSMenu()
-        for kind in NewSessionKind.allCases {
+        for kind in NewSessionKind.offered() {
             if let bin = kind.binary, ToolPath.find(bin) == nil { continue }
-            if kind == .hermes || kind == .cloudClaude { menu.addItem(.separator()) }
+            if kind == .cloudClaude { menu.addItem(.separator()) }
             menu.addItem(ClosureMenuItem(kind.title, image: icon(for: kind)) { kind.open(from: owner) })
-            if kind == .codex { menu.addItem(dockerItem(owner)) }
+            if kind == .terminal { menu.addItem(dockerItem(owner)) }
         }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem("Code Editor", image: NSImage(systemSymbolName: "chevron.left.forwardslash.chevron.right", accessibilityDescription: nil)) {
