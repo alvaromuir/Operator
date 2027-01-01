@@ -120,7 +120,7 @@ final class UsageMonitor: ObservableObject {
                                        resetsAt: (w["resets_at"] as? Double).map { Date(timeIntervalSince1970: $0) }))
         }
         let plan = (limits["plan_type"] as? String).map(planName) ?? "ChatGPT"
-        return UsageEntry(id: "chatgpt", name: "ChatGPT", detail: "\(plan) · Codex & Hermes", shortDetail: plan, agent: .codex,
+        return UsageEntry(id: "chatgpt", name: "ChatGPT", detail: "\(plan) · Codex\(OperatorSettings.isOn(.hermes) ? " & Hermes" : "")", shortDetail: plan, agent: .codex,
                           windows: windows, updated: updated)
     }
 

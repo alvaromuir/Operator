@@ -220,7 +220,7 @@ class SearchTests(unittest.TestCase):
         text, failed = self.search()
         self.assertTrue(failed)
         self.assertIn("Exa's free limit is reached", text)
-        self.assertIn("tellurion venice search setup", text)
+        self.assertIn("operator venice search setup", text)
         self.assertIn("Don't look for another way", text)
 
     def test_searxng_without_json_says_how_to_fix_it(self):
@@ -268,7 +268,7 @@ class SearchTests(unittest.TestCase):
         self.exa.mode = "limited"
         text, failed = self.search()
         self.assertTrue(failed)
-        self.assertIn("tellurion venice search setup", text)
+        self.assertIn("operator venice search setup", text)
 
     def test_default_searxng_is_used_when_nothing_is_set(self):
         (self.folder / "searxng-url").unlink()

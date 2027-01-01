@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// HookConfig merges Operator's hook entries into an agent's config and takes them out
 /// again. Pure data in, data out: what isn't ours stays byte for byte, merging twice

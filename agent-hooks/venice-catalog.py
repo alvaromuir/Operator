@@ -2,7 +2,7 @@
 """Tells Codex about Venice's models, so they get the tools its own models get.
 
 Usage: venice-catalog.py --port PORT --codex CODEX --out FOLDER
-       (`tellurion venice codex` runs it; the proxy's token is in TELLURION_VENICE_TOKEN)
+       (`operator venice codex` runs it; the proxy's token is in OPERATOR_VENICE_TOKEN)
 
 Codex treats a model it doesn't know with fallback settings, which among other things leave out
 apply_patch. So this writes FOLDER/codex-catalog.json for `-c model_catalog_json`: one entry per
@@ -145,7 +145,7 @@ def run_codex(codex, *args):
 
 def venice_models(port):
     request = urllib.request.Request(f"http://127.0.0.1:{port}/api/v1/models?type=text",
-                                     headers={"Authorization": "Bearer " + os.environ.get("TELLURION_VENICE_TOKEN", "")})
+                                     headers={"Authorization": "Bearer " + os.environ.get("OPERATOR_VENICE_TOKEN", "")})
     # Direct, whatever proxy the environment names: this is a server on this Mac.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(request, timeout=20) as response:

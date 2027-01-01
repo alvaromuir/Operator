@@ -117,9 +117,9 @@ jobs:
         env:
           # The test host is the app itself; this keeps its boards, prompts and hooks out of
           # the runner's home and keeps its welcome window closed.
-          TEST_RUNNER_TELLURION_TEST_HOME: ${{ runner.temp }}/tellurion-home
+          TEST_RUNNER_OPERATOR_TEST_HOME: ${{ runner.temp }}/operator-home
         run: |
-          mkdir -p "${{ runner.temp }}/tellurion-home"
+          mkdir -p "${{ runner.temp }}/operator-home"
           xcodebuild -quiet -project Ghostty.xcodeproj -scheme Ghostty \
             SYMROOT="$PWD/build" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \

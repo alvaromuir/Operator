@@ -33,6 +33,7 @@ enum OperatorFeature: String, CaseIterable, Identifiable {
     case accounts
     case missionMap
     case media
+    case hermes
 
     var id: String { rawValue }
 
@@ -65,6 +66,7 @@ enum OperatorFeature: String, CaseIterable, Identifiable {
         case .accounts: return "Accounts"
         case .missionMap: return "Mission Map"
         case .media: return "Media tiles"
+        case .hermes: return "Hermes"
         }
     }
 
@@ -97,6 +99,7 @@ enum OperatorFeature: String, CaseIterable, Identifiable {
         case .accounts: return "More than one Claude Code or Codex sign-in, and which one each tile uses"
         case .missionMap: return "Who runs whom on a board: orchestrators, groups and every agent's status"
         case .media: return "Video and music files playing in a tile on a board"
+        case .hermes: return "Open Hermes Agent's own app in a tab, if you have it installed"
         }
     }
 
@@ -116,7 +119,7 @@ enum OperatorFeature: String, CaseIterable, Identifiable {
         case .skills: return "U"
         case .environment: return "N"
         case .undo, .usage, .ports, .git, .sharedMemory, .phone, .localModels, .menuBar,
-             .webTiles, .ink, .documents, .diagrams, .accounts, .missionMap, .media: return nil
+             .webTiles, .ink, .documents, .diagrams, .accounts, .missionMap, .media, .hermes: return nil
         }
     }
 
@@ -140,7 +143,7 @@ enum OperatorPreset: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .everything: return "Every feature on"
-        case .essentials: return "Editor, Mission Control, review, undo, localhost, ports, git, memory, skills, environment, usage, phone, local models and the menu bar"
+        case .essentials: return "Editor, Mission Control, review, undo, localhost, ports, git, memory, skills, environment, usage, phone, local models, Hermes and the menu bar"
         case .sidebar: return "Vertical tabs with agent status, nothing else"
         }
     }
@@ -148,7 +151,7 @@ enum OperatorPreset: String, CaseIterable, Identifiable {
     var features: Set<OperatorFeature> {
         switch self {
         case .everything: return Set(OperatorFeature.allCases)
-        case .essentials: return [.editor, .missionControl, .localhost, .review, .undo, .usage, .ports, .git, .memory, .sharedMemory, .skills, .environment, .phone, .localModels, .menuBar]
+        case .essentials: return [.editor, .missionControl, .localhost, .review, .undo, .usage, .ports, .git, .memory, .sharedMemory, .skills, .environment, .phone, .localModels, .menuBar, .hermes]
         case .sidebar: return []
         }
     }
@@ -300,7 +303,7 @@ final class OperatorSettings: ObservableObject {
             for board in BoardController.all { board.model.showMissionMap = false }
         case .accounts:
             for board in BoardController.all { board.model.showAccounts = false }
-        case .races, .undo, .usage, .git, .sharedMemory, .menuBar, .diagrams, .media:
+        case .races, .undo, .usage, .git, .sharedMemory, .menuBar, .diagrams, .media, .hermes:
             break
         }
     }

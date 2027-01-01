@@ -1,4 +1,4 @@
-@testable import Ghostty
+@testable import Operator
 import Testing
 
 struct SurfaceViewAppKitTests {

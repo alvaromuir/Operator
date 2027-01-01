@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// Pictures pasted into an orchestrator's command: read off a pasteboard, kept as PNG no
 /// larger than the models read, and handed to Claude Code in its prompt or to Codex as files.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// A ⌘-clicked link opens in the editor only when it names an existing local text file.
 struct FileOpenerTests {

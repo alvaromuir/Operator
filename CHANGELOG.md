@@ -6,6 +6,9 @@ What changed in each Operator (formerly Operator) release. Work in progress coll
 
 ## Unreleased
 
+- **The new-session menu is in alphabetical order.** Agents and **Terminal** are sorted by name, with **Isolated Session (Docker)** last in the group.
+- **The `operator` command is installed again.** `operator doctor`, `operator phone`, `operator local` and `operator venice` were missing after the rename to Operator, which also made installing the agent hooks fail.
+- **Hermes can be turned off.** Turn off **Hermes** in **Settings** and it leaves the new-session menu, the command palette, Check Setup and the usage label.
 - **⌘-click a file path to open it in Operator.** A path the terminal prints — `src/app.ts`, `main.swift:42`, `file://` links — now opens in the tab's Code Editor at that line, instead of leaving Operator. Pick **Neovim** (opens in a split) or **Default App** in **Settings → Files**.
 - **Editors in the new-session menu.** The ▾ arrow beside **New** now has **Code Editor** (the built-in editor on this tab's folder), **Neovim** (when installed), and **Open Folder In**, which lists the editors and IDEs you have installed.
 - **About credits Operator's author.** The About window now reads "Operator by Alvaro Muir, extending Ghostty by Mitchell Hashimoto and its contributors."

@@ -43,7 +43,7 @@ def clean(text):
 
 
 def operator_home():
-    return os.environ.get("TELLURION_TEST_HOME") or os.path.expanduser("~")
+    return os.environ.get("OPERATOR_TEST_HOME") or os.path.expanduser("~")
 
 
 def ollama_base():

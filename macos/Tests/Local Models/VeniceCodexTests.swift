@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ghostty
+@testable import Operator
 
 /// A pane on Venice stays on Venice: what's saved for it, and what's typed into it.
 struct VeniceCodexTests {

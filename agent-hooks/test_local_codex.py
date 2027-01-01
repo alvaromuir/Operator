@@ -189,7 +189,7 @@ class OperatorLocalCodexTests(unittest.TestCase):
         self.address = "127.0.0.1:%d" % self.server.server_address[1]
 
     def run_cli(self, *args, **env):
-        environment = {"HOME": str(self.home), "PATH": f"{self.bin}:/usr/bin:/bin:/opt/homebrew/bin", "TELLURION_TEST_HOME": str(self.home),
+        environment = {"HOME": str(self.home), "PATH": f"{self.bin}:/usr/bin:/bin:/opt/homebrew/bin", "OPERATOR_TEST_HOME": str(self.home),
                        "OLLAMA_HOST": self.address, "FAKE_LOG": str(self.log), "FAKE_BUNDLED": str(self.home / "bundled.json"), **env}
         return subprocess.run([str(HERE / "operator"), "local", "codex", *args], env=environment, capture_output=True, text=True,
                               stdin=subprocess.DEVNULL, timeout=30)
@@ -245,7 +245,7 @@ class OperatorLocalCodexTests(unittest.TestCase):
         self.assertEqual((self.root / "local/default-model").read_text(), "plain:latest\n")
 
     def test_the_pane_can_name_the_model(self):
-        self.run_cli(TELLURION_LOCAL_MODEL="alpha:7b")
+        self.run_cli(OPERATOR_LOCAL_MODEL="alpha:7b")
         argv = self.argv()
         self.assertEqual(argv[argv.index("-m") + 1], "alpha:7b")
 
@@ -373,7 +373,7 @@ class ZshWrapperTests(unittest.TestCase):
         cli.chmod(0o755)
 
     def zsh(self, script, **env):
-        environment = {"HOME": str(self.home), "PATH": f"{self.path}:/usr/bin:/bin", "TELLURION_TEST_HOME": str(self.home),
+        environment = {"HOME": str(self.home), "PATH": f"{self.path}:/usr/bin:/bin", "OPERATOR_TEST_HOME": str(self.home),
                        "GHOSTTY_EXTREME_AGENT_EVENTS": "1", "GHOSTTY_EXTREME_EVENT_TOKEN": "t", **env}
         return subprocess.run(["/bin/zsh", "-f", "-c", f'source "{HERE}/operator.zsh"; {script}'], env=environment,
                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20)
@@ -383,18 +383,18 @@ class ZshWrapperTests(unittest.TestCase):
 
     def test_a_pane_on_a_local_model_goes_through_operator(self):
         self.install_cli()
-        self.assertEqual(self.zsh("codex resume abc", TELLURION_CODEX_BACKEND="local").returncode, 0)
+        self.assertEqual(self.zsh("codex resume abc", OPERATOR_CODEX_BACKEND="local").returncode, 0)
         self.assertEqual(self.logged(), "operator local codex resume abc\n")
 
     def test_without_the_command_it_stops_instead_of_using_plain_codex(self):
-        result = self.zsh("codex; print -r -- rc=$?", TELLURION_CODEX_BACKEND="local")
+        result = self.zsh("codex; print -r -- rc=$?", OPERATOR_CODEX_BACKEND="local")
         self.assertIn("rc=1", result.stdout)
         self.assertIn("on this Mac", result.stderr)
         self.assertEqual(self.logged(), "")
 
     def test_an_unknown_backend_is_not_a_local_one(self):
         self.install_cli()
-        self.zsh("codex", TELLURION_CODEX_BACKEND="other")
+        self.zsh("codex", OPERATOR_CODEX_BACKEND="other")
         self.assertTrue(self.logged().startswith("plain "))
 
     def test_the_sidebar_sees_codex_when_started_locally(self):
