@@ -6,6 +6,7 @@ What changed in each Operator (formerly Operator) release. Work in progress coll
 
 ## Unreleased
 
+- **README badges update again.** The badges are restored automatically if their publishing branch is missing.
 - **The new-session menu is in alphabetical order.** Agents and **Terminal** are sorted by name, with **Isolated Session (Docker)** last in the group.
 - **The `operator` command is installed again.** `operator doctor`, `operator phone`, `operator local` and `operator venice` were missing after the rename to Operator, which also made installing the agent hooks fail.
 - **Hermes can be turned off.** Turn off **Hermes** in **Settings** and it leaves the new-session menu, the command palette, Check Setup and the usage label.

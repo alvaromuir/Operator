@@ -27,10 +27,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check for the badges branch
+        id: badge_branch
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/badges > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
         with:
-          ref: badges
+          ref: ${{ steps.badge_branch.outputs.exists == 'true' && 'refs/heads/badges' || github.sha }}
           path: badges
+
+      - name: Initialize the badges branch
+        if: steps.badge_branch.outputs.exists == 'false'
+        working-directory: badges
+        run: git switch --orphan badges
 
       - name: Read the numbers
         id: facts
